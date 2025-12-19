@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: orders-service
+  template:
+    metadata:
+      labels:
+        app: orders-service
+    spec:
+      containers:
+        - name: orders-service
+          image: axelbernales/orders-service:latest
+          imagePullPolicy: Always
+
+          ports:
+            - containerPort: 8002
+          env:
+            - name: DATABASE_URL
+              value: postgresql://postgres:postgres@postgres-orders:5432/orders_db
+            - name: RABBITMQ_URL
+              value: amqp://guest:guest@rabbitmq:5672/
