@@ -1,0 +1,45 @@
+name: CI/CD - Build & Push Docker Images
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name:  Checkout code
+        uses: actions/checkout@v4
+
+      - name:  Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # ---------- AUTH SERVICE ----------
+      - name:  Build & Push auth-service
+        uses: docker/build-push-action@v5
+        with:
+          context: ./auth-service
+          push: true
+          tags: axelbernales/auth-service:latest
+
+      # ---------- PRODUCTS SERVICE ----------
+      - name:  Build & Push products-service
+        uses: docker/build-push-action@v5
+        with:
+          context: ./products-service
+          push: true
+          tags: axelbernales/products-service:latest
+
+      # ---------- ORDERS SERVICE ----------
+      - name:  Build & Push orders-service
+        uses: docker/build-push-action@v5
+        with:
+          context: ./orders-service
+          push: true
+          tags: axelbernales/orders-service:latest
